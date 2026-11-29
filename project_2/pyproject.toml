@@ -1,0 +1,14 @@
+[project]
+name = "ollama-fastapi"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.0",
+    "httpx>=0.29.0",
+    "ollama>=0.6.3",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[[tool.uv.index]]
+url = "https://mirrors.aliyun.com/pypi/simple/"
+default = true
