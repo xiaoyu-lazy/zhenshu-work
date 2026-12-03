@@ -1,0 +1,23 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	supervisor(supervisor)
+	weather_worker(weather_worker)
+	math_worker(math_worker)
+	doc_worker(doc_worker)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> supervisor;
+	doc_worker --> supervisor;
+	math_worker --> supervisor;
+	supervisor -.-> __end__;
+	supervisor -.-> doc_worker;
+	supervisor -.-> math_worker;
+	supervisor -.-> weather_worker;
+	weather_worker --> supervisor;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

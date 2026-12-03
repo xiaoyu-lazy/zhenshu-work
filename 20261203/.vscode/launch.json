@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Python: 交互对话(需键盘输入)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "python": "D:\\Users\\Administrator\\anaconda3\\envs\\xiaoyu\\python.exe",
+      "justMyCode": true,
+      "env": { "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1" }
+    },
+    {
+      "name": "Python: 跑 demo",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": ["--demo"],
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "python": "D:\\Users\\Administrator\\anaconda3\\envs\\xiaoyu\\python.exe",
+      "justMyCode": true,
+      "env": { "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1" }
+    }
+  ]
+}
