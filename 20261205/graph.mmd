@@ -1,0 +1,25 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	planner(planner)
+	dispatch(dispatch)
+	worker(worker)
+	replan(replan)
+	approval(approval)
+	summarizer(summarizer)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> planner;
+	approval --> dispatch;
+	dispatch -.-> summarizer;
+	dispatch -.-> worker;
+	planner --> dispatch;
+	replan --> approval;
+	worker --> replan;
+	summarizer --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

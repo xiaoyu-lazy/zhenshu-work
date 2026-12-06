@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.env
+.vscode/*.log
+# 演示库首次运行自动重建，不入库
+sales_demo.db
+.venv*/

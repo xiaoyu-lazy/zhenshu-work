@@ -1,0 +1,33 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	intent(intent)
+	schema(schema)
+	generate(generate)
+	validate(validate)
+	execute(execute)
+	check_result(check_result)
+	answer(answer)
+	reject(reject)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> intent;
+	check_result -.-> answer;
+	check_result -.-> generate;
+	check_result -.-> reject;
+	execute --> check_result;
+	generate --> validate;
+	intent -.-> reject;
+	intent -.-> schema;
+	schema --> generate;
+	validate -.-> execute;
+	validate -.-> generate;
+	validate -.-> reject;
+	answer --> __end__;
+	reject --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
