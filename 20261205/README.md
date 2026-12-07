@@ -149,37 +149,43 @@ app.invoke({"question": q}, config, context=AppContext(user_id="u001", role="gue
 
 ## 参考过的同学作业（github.xlsx 全量 34 条，重点 12/5–12/6）
 
-我把表里 34 条地址逐个查了一遍（GitHub API 取 pushed_at + 最近提交，codeload 拉包看代码）。12/5–12/6 有提交的 10 个人：
+表里 34 条地址逐个查过两轮：第一轮定架构，第二轮（12/7）按 `commits?since=2026-12-05` 重扫，逐个拉下源码对照。**12/5–12/6 有提交的 16 人，其中 15 人有代码**：
 
-| 同学 | 仓库 / 目录 | 实际交了什么 |
+| 同学 | 仓库 / 目录 | 交了什么（行数） |
 | --- | --- | --- |
-| 黄鑫 | `-` / `20261205` | `1205-zuoye1.py` 用 `langgraph.types.Overwrite` 覆写子图累积的 `cart`；`1205-zuoye2.py` 八节点 + 四层校验，`MAX_RETRY=3` |
-| 姜赫曈 | `work_2026` / `2026_1206` | `langgraph_sql.py` 六层校验 + `open_checkpointer()`；同目录 `main_sub.py` 是 **0 字节**，主从这块没交 |
-| 刘志阳 | `lzy` / `1206` | `02.py` 七节点 + SQLAlchemy/MySQL，`retry_count` 单一计数，权限用 `with_structured_output` |
-| 王双 | `daily-codes` / `20261206` | `main1.py` 主从 + **自定义 reducer** 做"后值覆盖前值"；`main2.py` 七节点极简版 |
-| 周利 | `third_stage` / `20261204` | `sql_query_tool.py`（24KB）最完整：`Runtime[AppContext]` 传 user_id、`InMemoryStore` 语义记忆、`SqlValidator` 校验表名+字段名、ToolNode 执行 SQL |
-| 田周 | `-----` / `test20261206` | `work1.py` supervisor→worker→**rewrite**（重写答案草稿 draft + 给主节点的 hint，带 `ask_human` 转人工）；`work2.py` 七节点 SQL 流水线 |
-| 袁浩榕 | `yhrhomework` / `sql.py` | 八节点骨架，但 `explain_and_run` 是写死结果的模拟，节点里直接改 state 再 return |
-| 宋宛芸 | `--3` / `20261206_w` | 只有一个 0 字节的 `新建 文本文档.txt` |
-| 秦媛媛 | `step3` / `20261205-homework` | 只有一个 0 字节的 `1.txt` |
-| 李刘涛 | `zuoye` | 只有 md 笔记，没有代码 |
+| 周利 | `third_stage` / `20261204` | `sql_query_tool.py`(450) 最完整：`Runtime[AppContext]`、`InMemoryStore`、`SqlValidator` 校表名字段名；`muti_agent.py`(166) |
+| 姜赫曈 | `work_2026` / `2026_1206` | `langgraph_sql.py`(565) 六层校验 + `open_checkpointer()`；`main_sub.py` **0 字节** |
+| 田周 | `-----` / `test20261206` | `work1.py`(330) supervisor→worker→rewrite 草稿 + `ask_human`；`work2.py`(362) 七节点 SQL |
+| 苏钊 | `playwork` | `1206work1.py`(325)、`1206work2.py`(247) |
+| 刘志阳 | `lzy` / `1206` | `01.py`(194)、`02.py`(334) SQLAlchemy/MySQL + 结构化输出做权限 |
+| 涂力川 | `local-homework` | `hw_20261204_2.py`(228)、`hw_20261206sql_agent.py`(314) |
+| 朱康宁 | `zuoye_zkn` | `20261205_zc_agent.py`(188) 子图 + `interrupt`/`Command` 多轮改稿；`20261206_mysql.py`(298) |
+| 宋宛芸 | `--3` / `20261206_w` | `hw1__rewrite.py`(224)、`hw2_sql_agent.py`(285) |
+| 秦媛媛 | `step3` / `20261205-homework` | `homework1_master_slave.py`(251)、`homework2_text2sql.py`(243) |
+| 蓝舒榕 | `large-language-model` / `20261207` | `agents.py`(234)、`sql_agent.py`(241)、`init_shop_demo.sql` |
+| 倪灿 | `zsxc` | `sql_agent.py`(250)，`PRAGMA` 读表结构 + SQLite |
+| 王双 | `daily-codes` / `20261206` | `main1.py`(146) 主从 + 自定义 `overwrite_reducer`；`main2.py`(154) |
+| 伍奕帆 | `demos` / `Test_20261206` | `multi_agent.py`(123)、`sql_agent.py`(212)，全组最短 |
+| 袁浩榕 | `yhrhomework` | `sql.py`(114)，执行节点是写死结果的模拟；`fuxie.py` 0 字节 |
+| 李刘涛 | `zuoye` | 只有 md 笔记 |
+| 黄鑫 | `-` / `20261205` | 上一轮读到：`Overwrite` 覆写累积的 `cart` + 八节点四层校验；本轮 API 限流未复扫 |
+| 刘春晖 | `Chunhui-six/test` | 12/6 有提交，内容未展开 |
 
-README 之外还有几条信息：刘春晖主页只有 `test`（12/4 push）；高思昊 `study_agent`、王红飞 `model`、刘承杰 `hmbb` 三个地址 404；罗萍、汪科阳、王超、张浩然、蒲隽、梁善睿、谢子雄、吴佳芮从 12/3 起没再提交。
+剩余：高思昊 `study_agent`、王红飞 `model`、刘承杰 `hmbb` 三个地址 404；冯江涛、罗萍、汪科阳、郭小枫、王超、吴佳芮、张浩然从 12/3 起没再提交；刘浩、蒲斌、梁善睿、刘斯宇、刘力铭、谢子雄本轮撞上匿名 API 限流（60 次/时），未复扫。
 
 ### 用这些作业反过来校准我自己
 
-对照下来，我原版有四处该补，两处确认自己是对的：
-
 | 校准点 | 谁的做法 | 我的处理 |
 | --- | --- | --- |
-| 身份/权限不该放 state | 周利用 `Runtime[AppContext]`，与课件 context 一节一致 | **已改**：`02` 换成 `context_schema=AppContext`，节点从 `Runtime` 取 role |
-| 校验要管到字段名 | 周利 `SqlValidator` 校验字段是否存在 | **已补**：新增第 5 层"字段存在性"，比周利多处理了别名、表别名、关键字，避免把 `AS total` 误判成非法字段 |
-| 重写对象可以是"答案草稿" | 田周 `rewrite` 覆写 `draft` 并给主节点 hint | **不改**：老师要的是"计划 + 任务状态"随结果改版，我走 replan 整表重写 + 任务状态机；`draft` 属于另一条路，硬塞进来会让 state 重复表达同一件事 |
-| 覆写可以用自定义 reducer | 王双 `overwrite_reducer`（新值为 None 就保留旧值） | **不改**：课件演示的是 `langgraph.types.Overwrite`，官方语义更明确，也更好讲 |
-| 转人工 | 田周 `ask_human` 工具 + `human` 节点 `input()` | **已具备等价物**：`approval` 节点用 `interrupt()`，`--approve` 启用，比 `input()` 更贴课件的人工断点 |
-| 模拟代替真执行 | 袁浩榕 `explain_and_run` 返回写死的结果 | **不学**：`02` 的 ⑤ 是真连 SQLite 只读库跑 `EXPLAIN QUERY PLAN` + 真查询 |
+| 身份/权限不该放 state | 周利 `Runtime[AppContext]`，与课件 context 一节一致 | **已改**：`context_schema=AppContext`，节点从 `Runtime` 取 role |
+| 校验要管到字段名 | 周利 `SqlValidator` 校字段 | **已补**：第 5 层"字段存在性"，额外处理别名、表别名、关键字，`AS total` 不会被误判 |
+| 重写对象是"答案草稿" | 田周 `rewrite` 覆写 draft | **不改**：老师要的是"计划 + 状态"随结果改版，我用 replan 整表重写 |
+| 覆写用自定义 reducer | 王双 `overwrite_reducer` | **不改**：课件演示 `langgraph.types.Overwrite`，语义更明确 |
+| 转人工 | 田周 `ask_human`、朱康宁 `interrupt` | **已具备**：`approval` 节点用 `interrupt()`，`--approve` 启用 |
+| 模拟执行 | 袁浩榕 `explain_and_run` 返回写死结果 | **不学**：`02` 真连只读库跑 `EXPLAIN QUERY PLAN` + 查询 |
+| **代码体量** | 15 份代码中位数约 **250 行**，最短 114、最长 565；没有一份带命令行参数解析和离线兜底 | **已按此精简**：两份脚本从 646/641 行压到 511/502 行、体积 43KB→23KB，注释从逐行改成关键块，多余抽象合并 |
 
-顺带确认了一件事：`Overwrite` 只在"通道挂了归约器"时才有意义。黄鑫的 `cart` 挂了 `operator.add`，我的 `facts` 也挂了，所以两处用法一致；`tasks` 不挂归约器，直接整表返回就是重写，不需要 `Overwrite`。
+顺带确认：`Overwrite` 只在"通道挂了归约器"时才有意义。黄鑫的 `cart` 挂了 `operator.add`，我的 `facts` 也挂了，用法一致；`tasks` 不挂归约器，整表返回就是重写。
 
 ## 已知限制
 
