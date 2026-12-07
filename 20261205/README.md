@@ -149,41 +149,53 @@ app.invoke({"question": q}, config, context=AppContext(user_id="u001", role="gue
 
 ## 参考过的同学作业（github.xlsx 全量 34 条，重点 12/5–12/6）
 
-表里 34 条地址逐个查过两轮：第一轮定架构，第二轮（12/7）按 `commits?since=2026-12-05` 重扫，逐个拉下源码对照。**12/5–12/6 有提交的 16 人，其中 15 人有代码**：
+表里 34 条地址查过三轮。**第三轮（带 token、全仓库全分支、窗口放宽到 12/4）结论：27 人有代码、1 人只有 md、6 人 12/5 起无提交**。前两轮数少，是三个原因叠一起：只查了表格里那一个仓库的默认分支；把 12/7 的提交排除在窗口外；7 个人撞上匿名 API 限流（60 次/时）。
 
-| 同学 | 仓库 / 目录 | 交了什么（行数） |
+| 同学 | 仓库 / 日期 | 交了什么（行数） |
 | --- | --- | --- |
-| 周利 | `third_stage` / `20261204` | `sql_query_tool.py`(450) 最完整：`Runtime[AppContext]`、`InMemoryStore`、`SqlValidator` 校表名字段名；`muti_agent.py`(166) |
-| 姜赫曈 | `work_2026` / `2026_1206` | `langgraph_sql.py`(565) 六层校验 + `open_checkpointer()`；`main_sub.py` **0 字节** |
-| 田周 | `-----` / `test20261206` | `work1.py`(330) supervisor→worker→rewrite 草稿 + `ask_human`；`work2.py`(362) 七节点 SQL |
-| 苏钊 | `playwork` | `1206work1.py`(325)、`1206work2.py`(247) |
-| 刘志阳 | `lzy` / `1206` | `01.py`(194)、`02.py`(334) SQLAlchemy/MySQL + 结构化输出做权限 |
-| 涂力川 | `local-homework` | `hw_20261204_2.py`(228)、`hw_20261206sql_agent.py`(314) |
-| 朱康宁 | `zuoye_zkn` | `20261205_zc_agent.py`(188) 子图 + `interrupt`/`Command` 多轮改稿；`20261206_mysql.py`(298) |
-| 宋宛芸 | `--3` / `20261206_w` | `hw1__rewrite.py`(224)、`hw2_sql_agent.py`(285) |
-| 秦媛媛 | `step3` / `20261205-homework` | `homework1_master_slave.py`(251)、`homework2_text2sql.py`(243) |
-| 蓝舒榕 | `large-language-model` / `20261207` | `agents.py`(234)、`sql_agent.py`(241)、`init_shop_demo.sql` |
-| 倪灿 | `zsxc` | `sql_agent.py`(250)，`PRAGMA` 读表结构 + SQLite |
-| 王双 | `daily-codes` / `20261206` | `main1.py`(146) 主从 + 自定义 `overwrite_reducer`；`main2.py`(154) |
-| 伍奕帆 | `demos` / `Test_20261206` | `multi_agent.py`(123)、`sql_agent.py`(212)，全组最短 |
-| 袁浩榕 | `yhrhomework` | `sql.py`(114)，执行节点是写死结果的模拟；`fuxie.py` 0 字节 |
-| 李刘涛 | `zuoye` | 只有 md 笔记 |
-| 黄鑫 | `-` / `20261205` | 上一轮读到：`Overwrite` 覆写累积的 `cart` + 八节点四层校验；本轮 API 限流未复扫 |
-| 刘春晖 | `Chunhui-six/test` | 12/6 有提交，内容未展开 |
+| 谢子雄 | `work` / 12-06 | `langgraph_sql.py`(656) 六层以上校验 + `Runtime` + `sqlglot`；`main_sub_agent.py`(433) |
+| 刘志阳 | `lzy` / 12-06 | `02.py`(667) SQLAlchemy/MySQL + 结构化输出做权限；`01.py`(387) |
+| 王红飞 | **新仓库** `20261206` / 12-06 | `test1.py`(602) 主从 v2、`test2.py`(562) NL2SQL 多级校验（表里那条 `model` 是 404） |
+| 刘力铭 | `Chain` / 12-06 | `work_1204_SQLTool.py`(567) |
+| 姜赫曈 | `work_2026` / 12-06 | `langgraph_sql.py`(565)；`main_sub.py` **0 字节** |
+| 刘斯宇 | `lsy` / 12-07 | `20261204.py`(561)、`multi_agent.py`(173) |
+| 张浩然 | `work` / 12-06 | `test2.py`(534)、`test1.py`(265) |
+| 秦媛媛 | `step3` / 12-06→07 | `homework1_master_slave.py`(502)、`homework2_text2sql.py`(486)，12/7 又改一版 |
+| 黄鑫 | `-` / 12-05 | `1205-zuoye1.py`(178) 用 `Overwrite` 覆写累积的 `cart`；`1205-zuoye2.py`(501) |
+| 王超 | **`20261204`** / 12-06 | `sql_agent.py`(489)、`plan_execute_replan.py`(380)（表里那条 `20261127-2` 没新提交） |
+| 周利 | `third_stage` / 12-06 | `sql_query_tool.py`(450) `Runtime[AppContext]` + `InMemoryStore` + `SqlValidator`；`muti_agent.py`(166) |
+| 冯江涛 | `feng_1` / 12-07 | `1205-zuoye2(1).py`(480)、`1205-zuoye1(1).py`(171) |
+| 田周 | `-----` / 12-06 | `work2.py`(362) 七节点 SQL；`work1.py`(330) supervisor→worker→rewrite 草稿 + `ask_human` |
+| 刘春晖 | `test` / 12-06 | `rewrite_agengt_loop.py`(360)、`sql_agent_loop.py`(233) |
+| 苏钊 | `playwork` / 12-06 | `1206work1.py`(325)、`1206work2.py`(247) |
+| 罗萍 | **新仓库** `sql-query-agent` / 12-06 | `sql_query_agent.py`(315)，一个文件里主从 + 重写/覆写 + 只读全做齐 |
+| 涂力川 | `local-homework` / 12-06 | `hw_20261206sql_agent.py`(314)、`hw_20261204_2.py`(228) |
+| 郭小枫 | `homework` / 12-07 | `zuoye2(1).py`(300)、`zuoye1(1).py`(194) |
+| 朱康宁 | `zuoye_zkn` / 12-06 | `20261206_mysql.py`(298)；`20261205_zc_agent.py`(188) 子图 + `interrupt`/`Command` 多轮改稿 |
+| 宋宛芸 | `--3` / 12-06 | `hw2_sql_agent.py`(285)、`hw1__rewrite.py`(224)；12/7 又追加课件副本 test1–5 |
+| 倪灿 | `zsxc` / 12-06 | `sql_agent.py`(250)，`PRAGMA` 读表结构 |
+| 蓝舒榕 | `large-language-model` / 12-06 | `sql_agent.py`(241)、`agents.py`(234) |
+| 袁浩榕 | `yhrhomework` / 12-06 | `sql.py`(228)，执行节点是写死结果的模拟；`fuxie.py` 0 字节 |
+| 蒲斌 | `-20261127` / 12-05 | `test1.py`(232)、`test2.py`(224) |
+| 伍奕帆 | `demos` / 12-06 | `sql_agent.py`(212)、`multi_agent.py`(123)，全班最短 |
+| 王双 | `daily-codes` / 12-06 | `main1.py`(146) 主从 + 自定义 `overwrite_reducer`；`main2.py`(154) |
+| 喻炜雄 | `zhenshu-work` / 12-06 | `01_supervisor_replan.py`(511)、`02_langgraph_sql_tool.py`(502) |
+| 李刘涛 | `zuoye` / 12-06 | 只有 md 笔记 |
 
-剩余：高思昊 `study_agent`、王红飞 `model`、刘承杰 `hmbb` 三个地址 404；冯江涛、罗萍、汪科阳、郭小枫、王超、吴佳芮、张浩然从 12/3 起没再提交；刘浩、蒲斌、梁善睿、刘斯宇、刘力铭、谢子雄本轮撞上匿名 API 限流（60 次/时），未复扫。
+**12/5 起没有任何提交**：高思昊（`study_agent` 404）、汪科阳、吴佳芮、刘承杰（`hmbb` 404）、刘浩、梁善睿。接龙表里这几位也打了勾，要么交在别的账号，要么只交了 PDF，按现有链接核不到。李润楠、孔德流、付梁羚泰、宋金玲在表里没填链接，无法核对。
+
 
 ### 用这些作业反过来校准我自己
 
 | 校准点 | 谁的做法 | 我的处理 |
 | --- | --- | --- |
 | 身份/权限不该放 state | 周利 `Runtime[AppContext]`，与课件 context 一节一致 | **已改**：`context_schema=AppContext`，节点从 `Runtime` 取 role |
-| 校验要管到字段名 | 周利 `SqlValidator` 校字段 | **已补**：第 5 层"字段存在性"，额外处理别名、表别名、关键字，`AS total` 不会被误判 |
+| 校验要管到字段名 | 周利 `SqlValidator`、谢子雄 `sqlglot` | **已补**：第 5 层"字段存在性"，正则处理别名/表别名/关键字，不引第三方依赖 |
 | 重写对象是"答案草稿" | 田周 `rewrite` 覆写 draft | **不改**：老师要的是"计划 + 状态"随结果改版，我用 replan 整表重写 |
 | 覆写用自定义 reducer | 王双 `overwrite_reducer` | **不改**：课件演示 `langgraph.types.Overwrite`，语义更明确 |
 | 转人工 | 田周 `ask_human`、朱康宁 `interrupt` | **已具备**：`approval` 节点用 `interrupt()`，`--approve` 启用 |
 | 模拟执行 | 袁浩榕 `explain_and_run` 返回写死结果 | **不学**：`02` 真连只读库跑 `EXPLAIN QUERY PLAN` + 查询 |
-| **代码体量** | 15 份代码中位数约 **250 行**，最短 114、最长 565；没有一份带命令行参数解析和离线兜底 | **已按此精简**：两份脚本从 646/641 行压到 511/502 行、体积 43KB→23KB，注释从逐行改成关键块，多余抽象合并 |
+| **代码体量** | 27 份代码单文件 114–667 行，中位数约 **300**；没有一份带命令行参数解析和离线兜底 | **已按此精简**：两份脚本从 646/641 行压到 511/502 行、体积 43KB→23KB，注释从逐行改成关键块，多余抽象合并 |
 
 顺带确认：`Overwrite` 只在"通道挂了归约器"时才有意义。黄鑫的 `cart` 挂了 `operator.add`，我的 `facts` 也挂了，用法一致；`tasks` 不挂归约器，整表返回就是重写。
 
