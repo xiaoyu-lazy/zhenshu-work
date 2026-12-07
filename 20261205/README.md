@@ -7,6 +7,7 @@
 | `01_supervisor_replan.py` | 作业一 | 主从架构 + 任务状态机 + 计划重写（Replan）/ 状态覆写（Overwrite） |
 | `02_langgraph_sql_tool.py` | 作业二 | 按课件第 10 节流程图复现的 SQL 查询工具（八节点 + 两条回环） |
 | `graph.mmd` / `graph_sql.mmd` | — | 两张图的 Mermaid 结构，可用 `--graph` 重新导出 |
+| `操作流程.md` | — | 环境准备、每条命令怎么跑、需要输入什么、预期看到什么 |
 | `sales_demo.db` | 作业二 | 首次运行自动生成的演示库（客户 / 商品 / 订单） |
 
 ```bash
