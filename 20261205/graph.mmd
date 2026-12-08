@@ -9,17 +9,17 @@ graph TD;
 	dispatch(dispatch)
 	worker(worker)
 	replan(replan)
-	approval(approval)
-	summarizer(summarizer)
+	approve(approve)
+	summary(summary)
 	__end__([<p>__end__</p>]):::last
 	__start__ --> planner;
-	approval --> dispatch;
-	dispatch -.-> summarizer;
+	approve --> dispatch;
+	dispatch -.-> summary;
 	dispatch -.-> worker;
 	planner --> dispatch;
-	replan --> approval;
+	replan --> approve;
 	worker --> replan;
-	summarizer --> __end__;
+	summary --> __end__;
 	classDef default fill:#f2f0ff,line-height:1.2
 	classDef first fill-opacity:0
 	classDef last fill:#bfb6fc
