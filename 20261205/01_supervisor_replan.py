@@ -509,3 +509,4 @@ if __name__ == "__main__":
             run(demo, stream, approve)
     else:
         run(" ".join(a for a in argv if not a.startswith("--")), stream, approve)
+

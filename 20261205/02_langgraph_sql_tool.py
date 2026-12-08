@@ -500,3 +500,4 @@ if __name__ == "__main__":
             print("\n" + "=" * 70)
             print(f"问题：{question}（角色：{role}）")
             ask(question, role=role, app=app, thread_id=f"demo-{question[:6]}")
+
