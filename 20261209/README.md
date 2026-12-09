@@ -1,8 +1,6 @@
-# 20261209 项目：主从协作智能体（本地免费，跑得稳）
+# 20261209 项目：主从协作智能体（create_agent + dynamic_prompt，本地免费）
 
-一个主智能体 + 一个执行智能体，全部跑本地 Ollama 的 `qwen3.5:4b`，不需要任何 API Key，不联网调云端模型。
-
-设计原则只有两个字：**稳**。小模型容易跑飞，所以宁可功能少一点，也不让流程卡死或报错退出。
+主智能体负责规划与汇总，从智能体负责干活，两边都用 `create_agent` + `@dynamic_prompt` 动态改写系统提示词，模型跑本地 Ollama 的 `qwen3.5:4b`，不接云端、不需要 API Key。
 
 ## 结构
 
@@ -10,45 +8,48 @@
 用户提问
    │
    ▼
-主智能体（create_agent，工具只有 todo_write / task）
-   ├─ todo_write → 维护任务板，一条 in_progress，其余 pending
-   └─ task ─────→ 执行智能体（create_agent，全新对话，不能再派活）
-                     ├─ get_weather(城市)
-                     ├─ calculate(表达式)
-                     └─ get_time(城市)
-                  只把最后一句中文结果交回主对话
+主智能体 master_agent = create_agent
+   ├ master_dynamic_prompt  注入任务板 + 轮次提醒
+   ├ todo_write             维护任务板，一条 in_progress
+   └ task ──────────────→ 从智能体 worker_agent = create_agent
+                            ├ worker_dynamic_prompt  注入 WorkerContext.task_focus
+                            ├ get_weather(city)
+                            ├ get_time(city)
+                            └ calculate(expression)
+                          只把最后一句中文结果交回主对话
    │
    ▼
-全部做完 → 中文汇总
+中文汇总
 ```
 
-`graph.mmd` 是同一张图的 Mermaid 版本。
+- 架构图：`architecture_diagram.mmd`
+- 时序图：`sequence_diagram.mmd`
+- 状态：`MasterState`（messages / todos / rounds_since_todo），`WorkerContext`（task_focus）
+- 记忆：`InMemorySaver` + `thread_id`，`--chat` 模式可连续追问
 
-## 为「稳」做的事
+## 中间件
 
-| 问题 | 处理 |
-| --- | --- |
-| Ollama 没启动 / 模型没下载 | 启动先自检，直接告诉你要执行哪条命令，不抛一堆 traceback |
-| 模型忘了建任务板就派活 | `task` 发现板子空着就自动补一条 in_progress，流程继续走 |
-| 模型一次给两条 in_progress | 只保留第一条，其余自动降回 pending |
-| 模型给非法状态、任务超过 20 条 | 逐条过滤，坏数据丢掉而不是报错 |
-| 工具参数写错、表达式除零 | 工具内部捕获，返回一句中文说明，不中断整轮 |
-| 模型调用失败 | 3 次重试（1s、2s 递增）；配了 `OLLAMA_FALLBACK_MODEL` 才降级 |
-| 模型绕圈不停 | `recursion_limit=40`，超了给一句人话提示，不崩 |
-| 小模型开思考链后 `content` 为空 | 统一 `reasoning=False` |
+| 中间件 | 类型 | 作用 |
+| --- | --- | --- |
+| `master_dynamic_prompt` | `@dynamic_prompt` | 每轮把任务板和轮次拼进主智能体系统提示，超过 3 轮塞提醒 |
+| `worker_dynamic_prompt` | `@dynamic_prompt` | 通过 `WorkerContext.task_focus` 告诉从智能体只干这一件事 |
+| `watch_tools` | `@wrap_tool_call` | 统计距上次 `todo_write` 的轮次 |
+| `retry_model` | `@wrap_model_call` | 失败重试 3 次（1s、2s 递增），配了 `OLLAMA_FALLBACK_MODEL` 才降级 |
 
-三个中间件：`show_board`（每轮把任务板拼进系统提示）、`watch_tools`（记录轮次）、`retry_model`（重试 + 可选降级）。
+主从边界是代码级约束：`task` 发现任务板空着会自动补一条 in_progress；`todo_write` 会把多条 in_progress 自动降回 pending，非法状态直接过滤，不会中断整轮。
 
 ## 运行
 
 ```bash
 uv sync
-uv run python main.py                    # 内置示例
-uv run python main.py "成都现在几点"      # 直接提问
-uv run python main.py --ask              # 交互输入
+uv run python smoke_test.py               # 自检：环境、工具、任务板清洗
+uv run python main.py                     # 内置示例
+uv run python main.py "成都现在几点"       # 单次提问
+uv run python main.py --ask               # 交互单问
+uv run python main.py --chat              # 多轮对话，exit 退出
 ```
 
-配置（不填就用默认值，见 `.env.example`）：
+配置（不填用默认值，见 `.env.example`）：
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
@@ -56,9 +57,23 @@ uv run python main.py --ask              # 交互输入
 | `OLLAMA_MODEL` | `qwen3.5:4b` | 主 / 从共用模型 |
 | `OLLAMA_FALLBACK_MODEL` | 空 | 留空则不降级 |
 
-也可以用 `pip install -r requirements.txt` 装到现有环境里跑。
+也可以用 `pip install -r requirements.txt`。
 
-## 实际输出
+## 自检输出
+
+```
+[OK] Ollama 与模型 -> qwen3.5:4b
+[OK] 主智能体工具 -> ['todo_write', 'task']
+[OK] 从智能体工具 -> ['get_weather', 'get_time', 'calculate']
+[OK] 计算 -> 18*2 = 36
+[OK] 除零 -> 无法计算：除数不能为 0
+[OK] 非法表达式 -> 无法计算：只允许数字和 + - * / 括号
+[OK] 任务板清洗 -> [{'content': '查天气', 'status': 'in_progress'}, {'content': '算数', 'status': 'pending'}]
+
+结果：全部通过
+```
+
+## 实际运行
 
 `uv run python main.py`：
 
@@ -71,34 +86,40 @@ uv run python main.py --ask              # 交互输入
   [任务板]
     [>] 查询北京今天的天气和当前时间
     [ ] 计算气温乘以2的结果
-    (0/2 已完成)
+    (0/2 completed)
 
 [model]
-  -> task({'prompt': '查询北京今天的天气和当前时间。...'})
+  -> task({'prompt': '查询北京今天的天气和当前时间，返回天气和具体时间。'})
 
-  [执行] 查询北京今天的天气和当前时间
-    [工具] get_weather({'city': '北京'})
-    [工具] get_time({'city': '北京'})
-  [结果] 北京今天天气晴朗，气温18°C，北风2级；当前时间是2026年12月9日18时52分，星期三。
-
-[model]
-  -> task({'prompt': '根据已知信息：北京今天气温为18°C，请计算气温乘以2的结果。'})
-
-  [执行] 计算气温乘以2的结果
-    [工具] calculate({'expression': '18*2'})
-  [结果] 北京今天气温乘以2的结果是36°C。
+  [Subagent started] 查询北京今天的天气和当前时间
+    [sub] get_weather: {'city': '北京'}
+    [sub] get_time: {'city': '北京'}
+  [Subagent done]
 
 [model]
-  北京今天天气晴朗，气温18°C，北风2级；当前时间是2026年12月9日18时52分，星期三。
-  气温乘以2的结果是36°C。
+  -> task({'prompt': '北京今天气温 18 摄氏度，请计算乘以 2 的结果。'})
+
+  [Subagent started] 计算气温乘以2的结果
+    [sub] calculate: {'expression': '18*2'}
+  [Subagent done]
+
+[model]
+  北京今天天气晴朗，气温18摄氏度，当前时间为2026年12月9日星期三23点19分。
+  气温乘以2的结果是：18 × 2 = 36摄氏度。
 ```
 
-第二段 `task` 的 prompt 里带着「已知气温 18°C」——执行智能体看不到主对话，这个数字必须由主代理显式写进去，是这条链路最容易漏的地方。
+第二段 `task` 的 prompt 里带着「气温 18 摄氏度」——从智能体看不到主对话，这个数字必须由主代理写进去，是这条链路最容易漏的地方。
 
-单步问题（`python main.py "成都现在几点"`）只建一条任务，一轮派活就收尾。
+## 和常见写法的差别
+
+- 模型只用本地 4B，启动先自检 Ollama 和模型，缺什么直接提示命令，不抛 traceback；
+- 任务板带自愈：空板自动补一条、多条 in_progress 自动降级、非法状态过滤，小模型跑歪也能走完；
+- 多一层 `retry_model`，失败重试并可切备用模型；`recursion_limit=40` 兜底；
+- 自带 `smoke_test.py`，改完代码先跑一遍，不依赖模型也能验证工具和任务板逻辑；
+- `--chat` 用 `InMemorySaver` 记住上文，主从结构也能连续追问。
 
 ## 说明
 
-- 天气是内置模拟数据，只覆盖几个城市，不接真实天气接口，例子不依赖网络。
-- 4B 小模型偶尔会把两件事合成一条任务，结果仍然正确，只是任务板看着粗一点，属于可接受范围。
-- 想换更大的模型，改 `.env` 里的 `OLLAMA_MODEL` 即可，代码不用动。
+- 天气是内置模拟数据，只覆盖几个城市，例子不依赖网络。
+- 4B 小模型偶尔会把两件事合成一条任务，结果仍然正确，只是任务板看着粗一点。
+- 换更大模型只改 `.env` 的 `OLLAMA_MODEL`，代码不用动。

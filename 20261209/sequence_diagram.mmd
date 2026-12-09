@@ -1,0 +1,32 @@
+%% 主从时序图：create_agent + dynamic_prompt（本地 Ollama）
+sequenceDiagram
+    autonumber
+    actor User as 用户
+    participant Master as 主智能体<br/>create_agent
+    participant MDP as master_dynamic_prompt
+    participant Todo as todo_write
+    participant Task as task
+    participant Worker as 从智能体<br/>create_agent
+    participant WDP as worker_dynamic_prompt
+    participant Tools as get_weather / get_time / calculate
+
+    User->>Master: 提出多步问题
+    Master->>MDP: 调用模型前改写系统提示词
+    MDP-->>Master: 注入任务板 + 轮次
+    Master->>Todo: 提交完整 todos，一项 in_progress
+    Todo-->>Master: 任务板 + rounds=0
+
+    Master->>MDP: 再次生成系统提示词
+    MDP-->>Master: 最新任务板
+    Master->>Task: task(自包含 prompt)
+    Task->>Worker: invoke 全新对话 + context.task_focus
+    Worker->>WDP: 调用模型前改写系统提示词
+    WDP-->>Worker: 注入当前任务
+    Worker->>Tools: 查天气 / 查时间 / 计算
+    Tools-->>Worker: 工具结果
+    Worker-->>Task: 仅最终文字
+    Task-->>Master: ToolMessage + todos + rounds
+
+    Master->>Todo: 更新整表为 completed
+    Todo-->>Master: 最新任务板
+    Master-->>User: 中文汇总
