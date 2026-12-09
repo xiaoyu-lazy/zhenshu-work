@@ -22,8 +22,6 @@
 中文汇总
 ```
 
-- 架构图：`architecture_diagram.mmd`
-- 时序图：`sequence_diagram.mmd`
 - 状态：`MasterState`（messages / todos / rounds_since_todo），`WorkerContext`（task_focus）
 - 记忆：`InMemorySaver` + `thread_id`，`--chat` 模式可连续追问
 
@@ -41,15 +39,15 @@
 ## 运行
 
 ```bash
-uv sync
-uv run python smoke_test.py               # 自检：环境、工具、任务板清洗
-uv run python main.py                     # 内置示例
-uv run python main.py "成都现在几点"       # 单次提问
-uv run python main.py --ask               # 交互单问
-uv run python main.py --chat              # 多轮对话，exit 退出
+pip install langchain langchain-ollama langgraph python-dotenv
+
+python main.py                          # 内置示例
+python main.py "成都现在几点"            # 单次提问
+python main.py --ask                    # 交互单问
+python main.py --chat                   # 多轮对话，exit 退出
 ```
 
-配置（不填用默认值，见 `.env.example`）：
+配置走环境变量（没有 `.env` 也能跑，全部有默认值）：
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
@@ -57,25 +55,9 @@ uv run python main.py --chat              # 多轮对话，exit 退出
 | `OLLAMA_MODEL` | `qwen3.5:4b` | 主 / 从共用模型 |
 | `OLLAMA_FALLBACK_MODEL` | 空 | 留空则不降级 |
 
-也可以用 `pip install -r requirements.txt`。
-
-## 自检输出
-
-```
-[OK] Ollama 与模型 -> qwen3.5:4b
-[OK] 主智能体工具 -> ['todo_write', 'task']
-[OK] 从智能体工具 -> ['get_weather', 'get_time', 'calculate']
-[OK] 计算 -> 18*2 = 36
-[OK] 除零 -> 无法计算：除数不能为 0
-[OK] 非法表达式 -> 无法计算：只允许数字和 + - * / 括号
-[OK] 任务板清洗 -> [{'content': '查天气', 'status': 'in_progress'}, {'content': '算数', 'status': 'pending'}]
-
-结果：全部通过
-```
-
 ## 实际运行
 
-`uv run python main.py`：
+`python main.py`：
 
 ```
 [model]
@@ -115,11 +97,11 @@ uv run python main.py --chat              # 多轮对话，exit 退出
 - 模型只用本地 4B，启动先自检 Ollama 和模型，缺什么直接提示命令，不抛 traceback；
 - 任务板带自愈：空板自动补一条、多条 in_progress 自动降级、非法状态过滤，小模型跑歪也能走完；
 - 多一层 `retry_model`，失败重试并可切备用模型；`recursion_limit=40` 兜底；
-- 自带 `smoke_test.py`，改完代码先跑一遍，不依赖模型也能验证工具和任务板逻辑；
 - `--chat` 用 `InMemorySaver` 记住上文，主从结构也能连续追问。
 
 ## 说明
 
 - 天气是内置模拟数据，只覆盖几个城市，例子不依赖网络。
 - 4B 小模型偶尔会把两件事合成一条任务，结果仍然正确，只是任务板看着粗一点。
-- 换更大模型只改 `.env` 的 `OLLAMA_MODEL`，代码不用动。
+- 换更大模型只改环境变量 `OLLAMA_MODEL`，代码不用动。
+- 仓库里这份 `main.py` 是去注释的精简版；逐行注释的学习版在本地，两边逻辑一致。
