@@ -1,0 +1,15 @@
+flowchart TD
+    U([用户提问]) --> M[主智能体<br/>create_agent<br/>工具：todo_write / task]
+    M -->|todo_write| T[todo_write<br/>整表更新任务板<br/>≤20 条，仅 1 条 in_progress]
+    T -->|任务板文本| M
+    M -->|task 仅派 in_progress| S[从智能体<br/>create_agent<br/>全新对话，不可再派活]
+    S --> W[工具节点<br/>get_weather / get_time / calculate]
+    W --> S
+    S -->|只回最终文字| M
+    M -->|全部 completed| E([中文汇总答案])
+
+    subgraph 中间件
+        P1[dynamic_prompt<br/>inject_todos]
+        P2[wrap_tool_call<br/>track_rounds 3 轮提醒]
+        P3[wrap_model_call<br/>retry_model 重试+降级]
+    end
